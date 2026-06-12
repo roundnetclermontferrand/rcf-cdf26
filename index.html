@@ -1232,86 +1232,108 @@
   ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--ink-mute); }
 
+  /* Pastille compacte (mobile) : remplace les champs date/assigné, ouvre la fiche */
+  .cell-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--line-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 10px;
+    line-height: 1.2;
+    padding: 3px 7px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .cell-chip:hover { border-color: var(--ink-mute); }
+  .cell-chip.avatar { font-size: 14px; padding: 2px 6px; }
+  .cell-chip.date.overdue { color: var(--danger); border-color: rgba(184,52,30,0.3); }
+  .cell-chip.date.soon { color: var(--warn); border-color: rgba(184,116,30,0.3); }
+  .cell-chip.empty { color: var(--ink-mute); }
+
   /* ============ RESPONSIVE / MOBILE ============ */
   @media (max-width: 640px) {
-    /* Éviter le zoom automatique iOS au focus des champs */
-    input, select, textarea { font-size: 16px !important; }
-
     /* ---- Header ---- */
-    .header-inner { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
-    .brand { order: 1; gap: 10px; }
+    .header-inner { flex-wrap: wrap; padding: 9px 12px; gap: 8px; }
+    .brand { order: 1; gap: 9px; }
+    .brand-mark { width: 28px; height: 28px; font-size: 13px; }
+    .brand-title { font-size: 15px; }
     .brand-subtitle { display: none; }
-    .header-actions { order: 2; margin-left: auto; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .save-indicator { margin-right: 0; }
+    .header-actions { order: 2; margin-left: auto; gap: 5px; }
+    .save-indicator { margin-right: 2px; }
     .save-indicator #save-status { display: none; }
     nav.tabs { order: 3; flex-basis: 100%; margin-left: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .tab-btn { white-space: nowrap; padding: 7px 12px; }
-    .btn-sm { padding: 5px 9px; }
+    .tab-btn { white-space: nowrap; padding: 6px 10px; font-size: 12px; }
+    .btn { font-size: 12px; }
+    .btn-sm { padding: 5px 8px; font-size: 12px; }
 
     /* ---- Layout général ---- */
-    main { padding: 16px 12px; }
-    .page-title { font-size: 24px; }
-    .page-subtitle { margin-bottom: 18px; }
-    .card, .ref-card, .stat-card { padding: 16px; }
+    main { padding: 14px 10px; }
+    .page-title { font-size: 22px; }
+    .page-subtitle { margin-bottom: 16px; font-size: 12px; }
+    .card, .ref-card { padding: 14px; }
+    .stat-card { padding: 13px 12px; }
+    .stat-value { font-size: 28px; }
+    .stats-row { gap: 8px; }
     .dashboard-grid { gap: 14px; }
 
-    /* ---- Tâches : tableau → cartes empilées ---- */
-    .task-table thead { display: none; }
-    .task-table, .task-table tbody, .task-table tr, .task-table td { display: block; width: 100%; }
-    .pole-content { padding: 6px 10px 12px; }
-    .task-row {
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      margin: 0 0 10px;
-      padding: 8px 10px;
-      background: var(--bg-elev);
-    }
-    .task-row:hover { background: var(--bg-elev); }
-    .task-row td { border: none !important; padding: 4px 0 !important; width: auto !important; }
-    .task-row td[data-label]::before {
-      content: attr(data-label);
-      display: block;
-      font-size: 9px; text-transform: uppercase; letter-spacing: 1px;
-      color: var(--ink-mute); font-weight: 600; margin-bottom: 3px;
-    }
-    .task-row .row-actions { opacity: 1; }
-    .inline-title, .inline-date, .inline-select {
-      border-color: var(--line);
-      background: var(--bg-elev);
-    }
-    .complements-row td { padding: 0 !important; }
-    .complements-wrap { margin-left: 6px; }
+    /* ---- Tâches : tout sur une ligne, dense ---- */
+    .toolbar { gap: 6px; }
+    .pole-header { padding: 10px 12px; gap: 8px; }
+    .pole-name { font-size: 15px; }
+    .pole-summary { gap: 8px; }
+    .pole-summary-bar { width: 46px; }
+    .add-task-btn { font-size: 12px; padding: 9px 12px; }
+
+    .task-table th { padding: 6px 3px; font-size: 8px; letter-spacing: 0.4px; }
+    .task-table td { padding: 6px 3px; font-size: 11px; vertical-align: middle; }
+    .task-table th:first-child, .task-table td:first-child { padding-left: 10px; }
+    /* Colonnes serrées au contenu, le titre prend la place restante */
+    .task-row td[data-label="Statut"],
+    .task-row td[data-label="Échéance"],
+    .task-row td[data-label="Assigné"],
+    .task-row td[data-label="Priorité"],
+    .task-row td:last-child { width: 1% !important; white-space: nowrap; }
+    .task-row td.task-title-cell { width: auto !important; }
+    .task-row .status-pill { padding: 2px 5px; font-size: 9px; }
+    .inline-title { font-size: 11px; padding: 3px 4px; border-color: transparent; }
+    .inline-title:focus { border-color: var(--accent); }
+    .priority-pill { padding: 1px 5px; font-size: 9px; }
+    .row-actions { opacity: 1; }
+    .task-row .btn-icon { width: 24px; height: 24px; padding: 3px; }
+    .eye-btn { padding: 1px 4px; }
+    .complements-wrap { margin-left: 10px; }
     .complement-delete { opacity: 1; }
-    .subrubric-row td { padding: 6px 10px; }
+    .complement-text { font-size: 12px; }
 
     /* ---- Calendrier compact ---- */
     .cal-toolbar { gap: 10px; }
-    .cal-month-title { min-width: 0; font-size: 20px; flex: 1; }
+    .cal-month-title { min-width: 0; font-size: 19px; flex: 1; }
     .pole-filters { margin-left: 0; flex-basis: 100%; }
-    .cal-day { min-height: 58px; padding: 3px; }
-    .cal-day-num { font-size: 12px; margin-bottom: 2px; }
-    .cal-event { font-size: 9px; padding: 1px 4px; }
-    .calendar-weekdays div { padding: 6px 2px; font-size: 9px; letter-spacing: 0.5px; }
+    .pole-filter { font-size: 10px; padding: 3px 8px; }
+    .cal-day { min-height: 54px; padding: 2px; }
+    .cal-day-num { font-size: 11px; margin-bottom: 1px; }
+    .cal-event { font-size: 8px; padding: 1px 3px; }
+    .calendar-weekdays div { padding: 5px 1px; font-size: 8px; letter-spacing: 0; }
 
-    /* ---- Référentiels : lignes en flex repliable ---- */
-    .pole-edit-row { flex-wrap: wrap; }
-    .vol-header, .milestone-header { display: none; }
-    .vol-row, .milestone-row {
-      display: flex; flex-wrap: wrap; align-items: center;
-      gap: 6px; padding: 10px 0;
-    }
+    /* ---- Référentiels : une seule ligne par item ---- */
+    .ref-card { padding: 12px; }
+    .pole-edit-row { flex-wrap: nowrap; gap: 6px; padding: 7px 0; }
+    .pole-move-btn { width: 20px; height: 14px; }
+    .pole-edit-row input[type="color"] { width: 24px; height: 24px; flex-shrink: 0; }
+    .pole-edit-row input[type="text"] { font-size: 12px; min-width: 0; }
+    .pole-edit-row > span { font-size: 10px; white-space: nowrap; flex-shrink: 0; }
+
+    .vol-header, .milestone-header { font-size: 8px; letter-spacing: 0.4px; padding-bottom: 5px; gap: 5px; }
+    .vol-row, .milestone-row { gap: 5px; padding: 7px 0; }
     .vol-row input, .vol-row select,
-    .milestone-row input, .milestone-row select {
-      border: 1px solid var(--line); background: var(--bg-elev);
-    }
-    .vol-row [data-vol-name] { flex: 1 1 140px; }
-    .vol-row [data-vol-phone] { flex: 1 1 130px; }
-    .vol-row [data-vol-type] { flex: 1 1 110px; }
-    .vol-row [data-del-vol] { flex: 0 0 auto; margin-left: auto; }
-    .milestone-row [data-ms-title] { flex: 1 1 100%; }
-    .milestone-row [data-ms-date] { flex: 1 1 130px; }
-    .milestone-row [data-ms-pole] { flex: 1 1 130px; }
-    .milestone-row [data-del-ms] { flex: 0 0 auto; margin-left: auto; }
+    .milestone-row input, .milestone-row select { font-size: 11px; padding: 4px 3px; min-width: 0; }
+    .vol-avatar-btn { width: 28px; height: 28px; font-size: 14px; }
+
+    .notes-tab { font-size: 11px; padding: 6px 8px; }
+    .notes-textarea { font-size: 13px; }
 
     /* ---- Modales ---- */
     .form-row { grid-template-columns: 1fr; }
@@ -1869,6 +1891,15 @@ function toast(msg) {
   setTimeout(() => t.classList.remove('show'), 1800);
 }
 
+/* Détection mobile : sur petit écran, certains champs (échéance, assigné) sont
+   remplacés par des pastilles compactes qui ouvrent la fiche tâche. */
+const mqMobile = window.matchMedia('(max-width: 640px)');
+let isMobile = mqMobile.matches;
+mqMobile.addEventListener('change', e => {
+  isMobile = e.matches;
+  refreshAllViews();
+});
+
 /* ========================================================================
    ROUTING / TABS
    ======================================================================== */
@@ -2084,7 +2115,9 @@ function renderTasks() {
     const tableRows = orderedKeys.map(key => {
       const rows = groups[key].map(t => {
         const dc = dateClass(t.dueDate, t.status);
-        const assigned = (state.volunteers.find(v => v.id === t.assignedTo) || {}).name || '';
+        const assignedVol = state.volunteers.find(v => v.id === t.assignedTo);
+        const assignedName = assignedVol ? (assignedVol.name || '(sans nom)') : '';
+        const assignedAvatar = assignedVol ? (assignedVol.avatar || '👤') : '＋';
         const complements = t.complements || [];
         const nbComp = complements.length;
         const isComplCollapsed = state.ui.collapsedComplements.includes(t.id);
@@ -2112,10 +2145,14 @@ function renderTasks() {
               </div>
             </td>
             <td style="width:140px;" data-label="Échéance">
-              <input type="date" class="inline-date ${dc}" data-inline-date="${t.id}" value="${t.dueDate || ''}">
+              ${isMobile
+                ? `<button class="cell-chip date ${dc} ${t.dueDate ? '' : 'empty'}" data-edit-task="${t.id}" title="${t.dueDate ? formatDateFr(t.dueDate) : 'Définir une échéance'}">${t.dueDate ? formatDateFr(t.dueDate).slice(0, 5) : '📅'}</button>`
+                : `<input type="date" class="inline-date ${dc}" data-inline-date="${t.id}" value="${t.dueDate || ''}">`}
             </td>
             <td style="width:150px;" data-label="Assigné">
-              <select class="inline-select" data-inline-assign="${t.id}">${assignedOptions}</select>
+              ${isMobile
+                ? `<button class="cell-chip avatar ${assignedVol ? '' : 'empty'}" data-edit-task="${t.id}" title="${escapeHtml(assignedName || 'Assigner un bénévole')}">${assignedAvatar}</button>`
+                : `<select class="inline-select" data-inline-assign="${t.id}">${assignedOptions}</select>`}
             </td>
             <td style="width:90px;" data-label="Priorité">
               ${t.priority

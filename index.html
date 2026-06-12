@@ -1231,6 +1231,92 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--ink-mute); }
+
+  /* ============ RESPONSIVE / MOBILE ============ */
+  @media (max-width: 640px) {
+    /* Éviter le zoom automatique iOS au focus des champs */
+    input, select, textarea { font-size: 16px !important; }
+
+    /* ---- Header ---- */
+    .header-inner { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
+    .brand { order: 1; gap: 10px; }
+    .brand-subtitle { display: none; }
+    .header-actions { order: 2; margin-left: auto; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .save-indicator { margin-right: 0; }
+    .save-indicator #save-status { display: none; }
+    nav.tabs { order: 3; flex-basis: 100%; margin-left: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .tab-btn { white-space: nowrap; padding: 7px 12px; }
+    .btn-sm { padding: 5px 9px; }
+
+    /* ---- Layout général ---- */
+    main { padding: 16px 12px; }
+    .page-title { font-size: 24px; }
+    .page-subtitle { margin-bottom: 18px; }
+    .card, .ref-card, .stat-card { padding: 16px; }
+    .dashboard-grid { gap: 14px; }
+
+    /* ---- Tâches : tableau → cartes empilées ---- */
+    .task-table thead { display: none; }
+    .task-table, .task-table tbody, .task-table tr, .task-table td { display: block; width: 100%; }
+    .pole-content { padding: 6px 10px 12px; }
+    .task-row {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      background: var(--bg-elev);
+    }
+    .task-row:hover { background: var(--bg-elev); }
+    .task-row td { border: none !important; padding: 4px 0 !important; width: auto !important; }
+    .task-row td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 9px; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--ink-mute); font-weight: 600; margin-bottom: 3px;
+    }
+    .task-row .row-actions { opacity: 1; }
+    .inline-title, .inline-date, .inline-select {
+      border-color: var(--line);
+      background: var(--bg-elev);
+    }
+    .complements-row td { padding: 0 !important; }
+    .complements-wrap { margin-left: 6px; }
+    .complement-delete { opacity: 1; }
+    .subrubric-row td { padding: 6px 10px; }
+
+    /* ---- Calendrier compact ---- */
+    .cal-toolbar { gap: 10px; }
+    .cal-month-title { min-width: 0; font-size: 20px; flex: 1; }
+    .pole-filters { margin-left: 0; flex-basis: 100%; }
+    .cal-day { min-height: 58px; padding: 3px; }
+    .cal-day-num { font-size: 12px; margin-bottom: 2px; }
+    .cal-event { font-size: 9px; padding: 1px 4px; }
+    .calendar-weekdays div { padding: 6px 2px; font-size: 9px; letter-spacing: 0.5px; }
+
+    /* ---- Référentiels : lignes en flex repliable ---- */
+    .pole-edit-row { flex-wrap: wrap; }
+    .vol-header, .milestone-header { display: none; }
+    .vol-row, .milestone-row {
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 6px; padding: 10px 0;
+    }
+    .vol-row input, .vol-row select,
+    .milestone-row input, .milestone-row select {
+      border: 1px solid var(--line); background: var(--bg-elev);
+    }
+    .vol-row [data-vol-name] { flex: 1 1 140px; }
+    .vol-row [data-vol-phone] { flex: 1 1 130px; }
+    .vol-row [data-vol-type] { flex: 1 1 110px; }
+    .vol-row [data-del-vol] { flex: 0 0 auto; margin-left: auto; }
+    .milestone-row [data-ms-title] { flex: 1 1 100%; }
+    .milestone-row [data-ms-date] { flex: 1 1 130px; }
+    .milestone-row [data-ms-pole] { flex: 1 1 130px; }
+    .milestone-row [data-del-ms] { flex: 0 0 auto; margin-left: auto; }
+
+    /* ---- Modales ---- */
+    .form-row { grid-template-columns: 1fr; }
+    .modal-body { max-height: 78vh; }
+  }
 </style>
 </head>
 <body>
@@ -2014,24 +2100,24 @@ function renderTasks() {
 
         const mainRow = `
           <tr class="task-row ${t.status === 'done' ? 'done' : ''}" data-task-id="${t.id}">
-            <td style="width:90px;">
+            <td style="width:90px;" data-label="Statut">
               <button class="status-pill ${t.status}" data-cycle-status="${t.id}">${
                 t.status === 'done' ? 'Fait' : t.status === 'doing' ? 'En cours' : 'À faire'
               }</button>
             </td>
-            <td class="task-title-cell">
+            <td class="task-title-cell" data-label="Tâche">
               <div style="display:flex; align-items:center; gap:8px;">
                 <input type="text" class="inline-title" data-inline-title="${t.id}" value="${escapeHtml(t.title)}" placeholder="Titre de la tâche" style="flex:1;">
                 ${eyeBtn}
               </div>
             </td>
-            <td style="width:140px;">
+            <td style="width:140px;" data-label="Échéance">
               <input type="date" class="inline-date ${dc}" data-inline-date="${t.id}" value="${t.dueDate || ''}">
             </td>
-            <td style="width:150px;">
+            <td style="width:150px;" data-label="Assigné">
               <select class="inline-select" data-inline-assign="${t.id}">${assignedOptions}</select>
             </td>
-            <td style="width:90px;">
+            <td style="width:90px;" data-label="Priorité">
               ${t.priority
                 ? `<span class="priority-pill ${t.priority} clickable" data-cycle-prio="${t.id}" title="Cliquer pour changer la priorité">${t.priority}</span>`
                 : `<span class="priority-pill empty" data-cycle-prio="${t.id}" title="Cliquer pour définir une priorité">—</span>`}

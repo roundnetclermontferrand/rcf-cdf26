@@ -982,22 +982,51 @@
     width: 7px; height: 7px;
     border-radius: 2px;
   }
-  .notes-textarea {
-    width: 100%;
-    min-height: 240px;
+  .notes-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    padding: 6px;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--bg-card);
+  }
+  .notes-tool {
+    min-width: 30px;
+    padding: 5px 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1;
+  }
+  .notes-tool:hover { background: var(--line-soft); border-color: var(--line); }
+  .notes-tool:active { background: var(--line); }
+  .notes-tool-sep { width: 1px; height: 18px; background: var(--line); margin: 0 3px; }
+  .notes-editor {
+    width: 100%;
+    min-height: 220px;
+    border: 1px solid var(--line);
+    border-radius: 0 0 var(--radius) var(--radius);
     padding: 14px;
     font-family: inherit;
     font-size: 13px;
     line-height: 1.6;
     background: var(--bg-elev);
+    overflow-y: auto;
     resize: vertical;
   }
-  .notes-textarea:focus {
-    outline: none;
-    border-color: var(--accent);
+  .notes-editor:focus { outline: none; border-color: var(--accent); }
+  .notes-editor:empty::before {
+    content: attr(data-placeholder);
+    color: var(--ink-mute);
+    pointer-events: none;
   }
+  .notes-editor ul, .notes-editor ol { padding-left: 22px; margin: 4px 0; }
+  .notes-editor p { margin: 0 0 6px; }
+  .notes-editor a { color: var(--accent); }
 
   /* ============ DATES IMPORTANTES ============ */
   .milestone-row {
@@ -1333,7 +1362,7 @@
     .vol-avatar-btn { width: 28px; height: 28px; font-size: 14px; }
 
     .notes-tab { font-size: 11px; padding: 6px 8px; }
-    .notes-textarea { font-size: 13px; }
+    .notes-editor { font-size: 13px; }
 
     /* ---- Modales ---- */
     .form-row { grid-template-columns: 1fr; }
@@ -1475,7 +1504,18 @@
         <span><span class="card-title-eyebrow">Mémoire</span>Notes & infos par pôle</span>
       </div>
       <div class="notes-tabs" id="notes-tabs"></div>
-      <textarea class="notes-textarea" id="notes-textarea" placeholder="Tape ici tes notes, contacts, idées, retours d'expérience…"></textarea>
+      <div class="notes-toolbar" id="notes-toolbar">
+        <button type="button" class="notes-tool" data-cmd="bold" title="Gras (Ctrl+B)"><b>G</b></button>
+        <button type="button" class="notes-tool" data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button>
+        <button type="button" class="notes-tool" data-cmd="underline" title="Souligné (Ctrl+U)"><u>S</u></button>
+        <button type="button" class="notes-tool" data-cmd="strikeThrough" title="Barré"><s>B</s></button>
+        <span class="notes-tool-sep"></span>
+        <button type="button" class="notes-tool" data-cmd="insertUnorderedList" title="Liste à puces">• Liste</button>
+        <button type="button" class="notes-tool" data-cmd="insertOrderedList" title="Liste numérotée">1. Liste</button>
+        <span class="notes-tool-sep"></span>
+        <button type="button" class="notes-tool" data-cmd="removeFormat" title="Effacer la mise en forme">✕ Format</button>
+      </div>
+      <div class="notes-editor" id="notes-editor" contenteditable="true"></div>
     </div>
   </section>
 
@@ -1965,6 +2005,41 @@ function isColorDark(hex) {
   const g = parseInt(c.substr(2,2),16);
   const b = parseInt(c.substr(4,2),16);
   return (r*0.299 + g*0.587 + b*0.114) < 160;
+}
+
+/* Désinfection du HTML des notes : ne garde que des balises de mise en forme,
+   supprime scripts/handlers/URLs dangereuses. Important car la base est en
+   écriture publique → on se protège du HTML injecté. */
+function sanitizeHtml(html) {
+  const root = document.createElement('div');
+  root.innerHTML = html;
+  const ALLOWED = new Set(['B','STRONG','I','EM','U','S','STRIKE','DEL','UL','OL','LI','BR','DIV','P','SPAN','FONT','A','BLOCKQUOTE','H1','H2','H3']);
+  const REMOVE = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','FORM','INPUT','BUTTON','TEXTAREA','SELECT','SVG','MATH']);
+  const walk = node => {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === 8) { child.remove(); return; }   // commentaires
+      if (child.nodeType !== 1) return;                       // texte : conservé
+      const tag = child.tagName;
+      if (REMOVE.has(tag)) { child.remove(); return; }
+      walk(child);                                            // nettoyer le sous-arbre d'abord
+      if (!ALLOWED.has(tag)) { child.replaceWith(...child.childNodes); return; } // déballer
+      [...child.attributes].forEach(a => {
+        const n = a.name.toLowerCase();
+        if (n.startsWith('on')) child.removeAttribute(a.name);
+        else if ((n === 'href' || n === 'src') && /^\s*(javascript|data):/i.test(a.value)) child.removeAttribute(a.name);
+      });
+    });
+  };
+  walk(root);
+  return root.innerHTML;
+}
+
+// Convertit la valeur stockée en HTML affichable (gère l'ancien texte brut)
+function notesToHtml(raw) {
+  if (!raw) return '';
+  const looksHtml = /<(\/?)(b|strong|i|em|u|s|strike|del|ul|ol|li|br|div|p|span|font|a|blockquote|h[1-3])\b/i.test(raw);
+  if (looksHtml) return sanitizeHtml(raw);
+  return escapeHtml(raw).replace(/\r?\n/g, '<br>');
 }
 
 /* ========================================================================
@@ -2919,13 +2994,13 @@ function renderReferentials() {
     });
   });
 
-  const ta = document.getElementById('notes-textarea');
+  const ed = document.getElementById('notes-editor');
   const activePole = pole(state.ui.activeNotesPole);
-  ta.value = activePole ? (activePole.notes || '') : '';
-  ta.placeholder = `Notes pour le pôle « ${activePole ? activePole.name : ''} » — contacts, retours d'expérience, idées…`;
-  ta.oninput = () => {
+  ed.innerHTML = activePole ? notesToHtml(activePole.notes || '') : '';
+  ed.setAttribute('data-placeholder', `Notes pour le pôle « ${activePole ? activePole.name : ''} » — contacts, retours d'expérience, idées…`);
+  ed.oninput = () => {
     const p = pole(state.ui.activeNotesPole);
-    if (p) { p.notes = ta.value; save(); }
+    if (p) { p.notes = ed.innerHTML; save(); }
   };
 }
 
@@ -2981,6 +3056,18 @@ document.getElementById('btn-add-volunteer').addEventListener('click', () => {
 });
 
 document.getElementById('btn-add-milestone').addEventListener('click', () => openMilestoneModal());
+
+// Barre d'outils des notes : mise en forme du texte de l'éditeur enrichi
+document.querySelectorAll('#notes-toolbar .notes-tool').forEach(btn => {
+  btn.addEventListener('mousedown', e => {
+    e.preventDefault(); // conserve la sélection/le curseur dans l'éditeur
+    const ed = document.getElementById('notes-editor');
+    if (ed) ed.focus();
+    document.execCommand(btn.dataset.cmd, false, null);
+    const p = pole(state.ui.activeNotesPole);
+    if (p && ed) { p.notes = ed.innerHTML; save(); }
+  });
+});
 
 /* ========================================================================
    AVATARS BÉNÉVOLES — sélecteur
